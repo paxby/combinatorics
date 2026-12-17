@@ -41,4 +41,19 @@ public class NearestNeighbourStrategyTest {
 		assertEquals(Arrays.asList(new Node[] { n1 }), neighbours.get(n2));
 
 	}
+
+	@Test
+	public void test_SizeLargerThanNodeCount() {
+
+		Map<Node, List<Node>> neighbours = new NearestNeighbourStrategy().getMap(nodes, 10);
+		assertEquals(3, neighbours.size());
+		assertEquals(Arrays.asList(new Node[] { n1, n2 }), neighbours.get(n0));
+	}
+
+	@Test
+	public void test_EmptySize() {
+
+		Map<Node, List<Node>> neighbours = new NearestNeighbourStrategy().getMap(nodes, 0);
+		assertEquals(0, neighbours.get(n0).size());
+	}
 }
