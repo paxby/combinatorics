@@ -1,6 +1,6 @@
 package paxby.combinatorics.tsp;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -40,12 +40,12 @@ public class TourTest {
 				nodes.get(4)
 				}));
 	
-		assertEquals(nodes.get(2), tour.getNextNode(0));
-		assertEquals(nodes.get(4), tour.getNextNode(1));
-		assertEquals(nodes.get(3), tour.getNextNode(2));
-		assertEquals(nodes.get(1), tour.getNextNode(3));
-		assertEquals(nodes.get(0), tour.getNextNode(4));
-		assertEquals(12, tour.getLength());
+		assertThat(tour.getNextNode(0)).isEqualTo(nodes.get(2));
+		assertThat(tour.getNextNode(1)).isEqualTo(nodes.get(4));
+		assertThat(tour.getNextNode(2)).isEqualTo(nodes.get(3));
+		assertThat(tour.getNextNode(3)).isEqualTo(nodes.get(1));
+		assertThat(tour.getNextNode(4)).isEqualTo(nodes.get(0));
+		assertThat(tour.getLength()).isEqualTo(12);
 	
 		tour = new Tour(tsp, Arrays.asList(new Node[] { 
 				nodes.get(0),
@@ -54,7 +54,7 @@ public class TourTest {
 				nodes.get(3),
 				nodes.get(4)
 				}));
-		assertEquals(8, tour.getLength());
+		assertThat(tour.getLength()).isEqualTo(8);
 	
 		tour = new Tour(tsp, Arrays.asList(new Node[] { 
 				nodes.get(0),
@@ -63,7 +63,7 @@ public class TourTest {
 				nodes.get(3),
 				nodes.get(4)
 				}));
-		assertEquals(10, tour.getLength());
+		assertThat(tour.getLength()).isEqualTo(10);
 		
 	}
 
@@ -89,10 +89,10 @@ public class TourTest {
 	public void testGetNext() {
 		TSP square = square();
 		Tour tour = squareTour(square, 0, 2, 1, 3);
-		assertEquals(2, tour.getNext(0));
-		assertEquals(1, tour.getNext(2));
-		assertEquals(3, tour.getNext(1));
-		assertEquals(0, tour.getNext(3));
+		assertThat(tour.getNext(0)).isEqualTo(2);
+		assertThat(tour.getNext(2)).isEqualTo(1);
+		assertThat(tour.getNext(1)).isEqualTo(3);
+		assertThat(tour.getNext(3)).isEqualTo(0);
 	}
 
 	@Test
@@ -100,34 +100,34 @@ public class TourTest {
 		TSP square = square();
 		Tour tour = squareTour(square, 0, 2, 1, 3);
 		List<Node> corners = square.getNodes();
-		assertSame(corners.get(2), tour.getNextNode(corners.get(0)));
-		assertSame(corners.get(0), tour.getNextNode(corners.get(3)));
+		assertThat(tour.getNextNode(corners.get(0))).isSameAs(corners.get(2));
+		assertThat(tour.getNextNode(corners.get(3))).isSameAs(corners.get(0));
 	}
 
 	@Test
 	public void testToString() {
 		Tour tour = squareTour(square(), 0, 2, 1, 3);
-		assertEquals("0 2 1 3 \n", tour.toString());
+		assertThat(tour.toString()).isEqualTo("0 2 1 3 \n");
 	}
 
 	@Test
 	public void testTwoOptRemovesCrossing() {
 		TSP square = square();
 		Tour tour = squareTour(square, 0, 2, 1, 3);
-		assertEquals(48, tour.getLength()); // 14 + 10 + 14 + 10
+		assertThat(tour.getLength()).isEqualTo(48); // 14 + 10 + 14 + 10
 
 		tour.twoOpt(square.getNeighbours());
 
-		assertEquals(40, tour.getLength());
+		assertThat(tour.getLength()).isEqualTo(40);
 		Set<Integer> visited = new HashSet<Integer>();
 		int current = 0;
 		for (int i = 0; i < 4; i++) {
 			visited.add(current);
-			assertEquals(10, square.getDistanceMatrix()[current][tour.getNext(current)]);
+			assertThat(square.getDistanceMatrix()[current][tour.getNext(current)]).isEqualTo(10);
 			current = tour.getNext(current);
 		}
-		assertEquals(0, current);
-		assertEquals(4, visited.size());
+		assertThat(current).isEqualTo(0);
+		assertThat(visited).hasSize(4);
 	}
 
 	@Test
@@ -135,7 +135,7 @@ public class TourTest {
 		TSP square = square();
 		Tour tour = squareTour(square, 0, 1, 2, 3);
 		tour.twoOpt(square.getNeighbours());
-		assertEquals(40, tour.getLength());
-		assertEquals("0 1 2 3 \n", tour.toString());
+		assertThat(tour.getLength()).isEqualTo(40);
+		assertThat(tour.toString()).isEqualTo("0 1 2 3 \n");
 	}
 }

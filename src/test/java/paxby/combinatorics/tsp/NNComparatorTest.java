@@ -1,6 +1,6 @@
 package paxby.combinatorics.tsp;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,15 +19,15 @@ public class NNComparatorTest {
 	@Test
 	public void testCompare() {
 		NNComparator comparator = new NNComparator(ref);
-		assertEquals(-1, comparator.compare(near, far));
-		assertEquals(1, comparator.compare(far, near));
-		assertEquals(0, comparator.compare(far, alsoFar));
+		assertThat(comparator.compare(near, far)).isEqualTo(-1);
+		assertThat(comparator.compare(far, near)).isEqualTo(1);
+		assertThat(comparator.compare(far, alsoFar)).isEqualTo(0);
 	}
 
 	@Test
 	public void testSortsByDistanceFromReference() {
 		List<Node> list = new ArrayList<Node>(Arrays.asList(far, near));
 		Collections.sort(list, new NNComparator(ref));
-		assertEquals(Arrays.asList(near, far), list);
+		assertThat(list).containsExactly(near, far);
 	}
 }

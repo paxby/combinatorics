@@ -5,7 +5,7 @@ import java.io.FileNotFoundException;
 import org.junit.Before;
 import org.junit.Test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import paxby.combinatorics.tsp.InvalidFileException;
 import paxby.combinatorics.tsp.QNearestNeighbourStrategy;
@@ -32,7 +32,7 @@ public class MMASTest {
 		
 		MetaHeuristic meta = new MMAS(randomTsp, asConfigNN);
 		meta.setSeed(12345);
-		assertEquals(13607, meta.solve(3).getLength());
+		assertThat(meta.solve(3).getLength()).isEqualTo(13607);
 	}
 
 	@Test
@@ -40,7 +40,7 @@ public class MMASTest {
 		
 		MetaHeuristic meta = new MMAS(randomTsp, asConfigQNN);
 		meta.setSeed(12345);
-		assertEquals(13399, meta.solve(10).getLength());
+		assertThat(meta.solve(10).getLength()).isEqualTo(13399);
 	}
 	
 
@@ -68,7 +68,7 @@ public class MMASTest {
 		meta.setSeed(12345);
 		Tour tour = meta.solveWithStopCriterion(5, 0.01);
 		TourAssert.assertValidTour(randomTsp, tour);
-		assertTrue(meta.getIteration() > 5);
+		assertThat(meta.getIteration()).isGreaterThan(5);
 	}
 
 	@Test
@@ -85,8 +85,7 @@ public class MMASTest {
 		for (int i = 0; i < randomTsp.getSize(); i++) {
 			for (int j = 0; j < randomTsp.getSize(); j++) {
 				if (i != j) {
-					assertTrue("tau[" + i + "][" + j + "] above tau_max", meta.tau[i][j] <= tauMax + eps);
-					assertTrue("tau[" + i + "][" + j + "] below tau_min", meta.tau[i][j] >= tauMin - eps);
+					assertThat(meta.tau[i][j]).as("tau[" + i + "][" + j + "]").isBetween(tauMin - eps, tauMax + eps);
 				}
 			}
 		}

@@ -1,10 +1,8 @@
 package paxby.combinatorics.tsp;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -17,10 +15,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.ExpectedException;
 import org.junit.rules.TemporaryFolder;
 
 public class TSPTest {
@@ -30,9 +28,6 @@ public class TSPTest {
 	
 	Node n0, n1, n2;
 	List<Node> nodes;
-	
-	@Rule
-	public ExpectedException thrown = ExpectedException.none();
 	
 	@Before
 	public void setUp() {
@@ -45,7 +40,7 @@ public class TSPTest {
 	@Test
 	public void test_getDistanceMatrix() {
 		int[][] arr = new int[][] { { 0, 1, 7 }, { 1, 0, 6 }, { 7, 6, 0 }};
-		assertArrayEquals(arr, TSP.getDistanceMatrix(nodes));
+		assertThat(TSP.getDistanceMatrix(nodes)).isEqualTo(arr);
 	}
 
 	@Test
@@ -60,7 +55,7 @@ public class TSPTest {
 			
 			if (size < 100) {
 				TSP tsp = new TSP(tspLib + fileName);
-				assertEquals("size of instance " + fileName, size, tsp.getSize());
+				assertThat(tsp.getSize()).as("size of instance " + fileName).isEqualTo(size);
 			}
 		}
 	}
@@ -76,7 +71,7 @@ public class TSPTest {
 		nodes.add(new Node(4, 0, 4));
 		
 		TSP tsp = new TSP(nodes);
-		assertEquals(8, tsp.getNNTour().getLength());
+		assertThat(tsp.getNNTour().getLength()).isEqualTo(8);
 	}
 
 	@Rule
@@ -90,6 +85,15 @@ public class TSPTest {
 		}
 		out.close();
 		return file.getPath();
+	}
+
+	private static ThrowingCallable newTSP(final String fileName) {
+		return new ThrowingCallable() {
+			@Override
+			public void call() throws Throwable {
+				new TSP(fileName);
+			}
+		};
 	}
 
 	@Test
@@ -107,89 +111,89 @@ public class TSPTest {
 				"EOF");
 
 		TSP tsp = new TSP(fileName);
-		assertEquals("small", tsp.getName());
-		assertEquals(3, tsp.getSize());
-		assertEquals(2, tsp.getNodes().get(2).getIndex());
-		assertEquals(4.0, tsp.getNodes().get(2).getX(), DELTA);
-		assertEquals(9.0, tsp.getNodes().get(2).getY(), DELTA);
-		assertArrayEquals(TSP.getDistanceMatrix(nodes), tsp.getDistanceMatrix());
+		assertThat(tsp.getName()).isEqualTo("small");
+		assertThat(tsp.getSize()).isEqualTo(3);
+		assertThat(tsp.getNodes().get(2).getIndex()).isEqualTo(2);
+		assertThat(tsp.getNodes().get(2).getX()).isCloseTo(4.0, within(DELTA));
+		assertThat(tsp.getNodes().get(2).getY()).isCloseTo(9.0, within(DELTA));
+		assertThat(tsp.getDistanceMatrix()).isEqualTo(TSP.getDistanceMatrix(nodes));
 	}
 
 	@Test
 	public void testConstructorAcceptsAtt() throws IOException, UnsupportedFileException, InvalidFileException {
 		String fileName = writeFile("TYPE : TSP", "DIMENSION : 2", "EDGE_WEIGHT_TYPE : ATT",
 				"NODE_COORD_SECTION", "1 0 0", "2 3 4", "EOF");
-		assertEquals(2, new TSP(fileName).getSize());
+		assertThat(new TSP(fileName).getSize()).isEqualTo(2);
 	}
 
 	@Test
-	public void testConstructorFileNotFound() throws IOException, UnsupportedFileException, InvalidFileException {
-		thrown.expect(FileNotFoundException.class);
-		new TSP(new File(folder.getRoot(), "missing.tsp").getPath());
+	public void testConstructorFileNotFound() {
+		assertThatThrownBy(newTSP(new File(folder.getRoot(), "missing.tsp").getPath()))
+				.isInstanceOf(FileNotFoundException.class);
 	}
 
 	@Test
-	public void testConstructorUnsupportedType() throws IOException, UnsupportedFileException, InvalidFileException {
-		thrown.expect(UnsupportedFileException.class);
-		thrown.expectMessage("Type ATSP is not supported");
-		new TSP(writeFile("TYPE : ATSP"));
+	public void testConstructorUnsupportedType() throws IOException {
+		assertThatThrownBy(newTSP(writeFile("TYPE : ATSP")))
+				.isInstanceOf(UnsupportedFileException.class)
+				.hasMessageContaining("Type ATSP is not supported");
 	}
 
 	@Test
-	public void testConstructorUnsupportedEdgeWeightType() throws IOException, UnsupportedFileException, InvalidFileException {
-		thrown.expect(UnsupportedFileException.class);
-		thrown.expectMessage("Edge weight type GEO is not supported");
-		new TSP(writeFile("TYPE : TSP", "EDGE_WEIGHT_TYPE : GEO"));
+	public void testConstructorUnsupportedEdgeWeightType() throws IOException {
+		assertThatThrownBy(newTSP(writeFile("TYPE : TSP", "EDGE_WEIGHT_TYPE : GEO")))
+				.isInstanceOf(UnsupportedFileException.class)
+				.hasMessageContaining("Edge weight type GEO is not supported");
 	}
 
 	@Test
-	public void testConstructorFixedEdgesUnsupported() throws IOException, UnsupportedFileException, InvalidFileException {
-		thrown.expect(UnsupportedFileException.class);
-		thrown.expectMessage("FIXED_EDGES_SECTION is not supported");
-		new TSP(writeFile("TYPE : TSP", "FIXED_EDGES_SECTION"));
+	public void testConstructorFixedEdgesUnsupported() throws IOException {
+		assertThatThrownBy(newTSP(writeFile("TYPE : TSP", "FIXED_EDGES_SECTION")))
+				.isInstanceOf(UnsupportedFileException.class)
+				.hasMessageContaining("FIXED_EDGES_SECTION is not supported");
 	}
 
 	@Test
-	public void testConstructorUnknownKeyword() throws IOException, UnsupportedFileException, InvalidFileException {
-		thrown.expect(InvalidFileException.class);
-		new TSP(writeFile("TYPE : TSP", "UNKNOWN : value"));
+	public void testConstructorUnknownKeyword() throws IOException {
+		assertThatThrownBy(newTSP(writeFile("TYPE : TSP", "UNKNOWN : value")))
+				.isInstanceOf(InvalidFileException.class);
 	}
 
 	@Test
-	public void testConstructorUnparsableCoordinates() throws IOException, UnsupportedFileException, InvalidFileException {
-		thrown.expect(InvalidFileException.class);
-		new TSP(writeFile("DIMENSION : 2", "NODE_COORD_SECTION", "1 0 0", "2 x y", "EOF"));
+	public void testConstructorUnparsableCoordinates() throws IOException {
+		assertThatThrownBy(newTSP(writeFile("DIMENSION : 2", "NODE_COORD_SECTION", "1 0 0", "2 x y", "EOF")))
+				.isInstanceOf(InvalidFileException.class);
 	}
 
 	@Test
-	public void testConstructorNonSequentialIndices() throws IOException, UnsupportedFileException, InvalidFileException {
-		thrown.expect(InvalidFileException.class);
-		thrown.expectMessage("Node indices must be sequential starting from 1");
-		new TSP(writeFile("DIMENSION : 2", "NODE_COORD_SECTION", "1 0 0", "3 1 1", "EOF"));
+	public void testConstructorNonSequentialIndices() throws IOException {
+		assertThatThrownBy(newTSP(writeFile("DIMENSION : 2", "NODE_COORD_SECTION", "1 0 0", "3 1 1", "EOF")))
+				.isInstanceOf(InvalidFileException.class)
+				.hasMessageContaining("Node indices must be sequential starting from 1");
 	}
 
 	@Test
 	public void testConstructorFromNodes() {
 		TSP tsp = new TSP(nodes);
-		assertNull(tsp.getName());
-		assertEquals(3, tsp.getSize());
-		assertSame(nodes, tsp.getNodes());
-		assertArrayEquals(TSP.getDistanceMatrix(nodes), tsp.getDistanceMatrix());
-		assertEquals(new NearestNeighbourStrategy().getMap(nodes), tsp.getNeighbours());
-		assertEquals(1, tsp.getMinX(), DELTA);
-		assertEquals(3, tsp.getMinY(), DELTA);
-		assertEquals(4, tsp.getMaxX(), DELTA);
-		assertEquals(9, tsp.getMaxY(), DELTA);
+		assertThat(tsp.getName()).isNull();
+		assertThat(tsp.getSize()).isEqualTo(3);
+		assertThat(tsp.getNodes()).isSameAs(nodes);
+		assertThat(tsp.getDistanceMatrix()).isEqualTo(TSP.getDistanceMatrix(nodes));
+		assertThat(tsp.getNeighbours()).isEqualTo(new NearestNeighbourStrategy().getMap(nodes));
+		assertThat(tsp.getMinX()).isCloseTo(1, within(DELTA));
+		assertThat(tsp.getMinY()).isCloseTo(3, within(DELTA));
+		assertThat(tsp.getMaxX()).isCloseTo(4, within(DELTA));
+		assertThat(tsp.getMaxY()).isCloseTo(9, within(DELTA));
 	}
 
 	@Test
 	public void testGetRange() {
 		List<Node> list = Arrays.asList(new Node[] { new Node(0, 5, -1), new Node(1, -2, 7), new Node(2, 3, 2) });
 		Range range = TSP.getRange(list);
-		assertEquals(-2, range.getMinX(), DELTA);
-		assertEquals(-1, range.getMinY(), DELTA);
-		assertEquals(5, range.getMaxX(), DELTA);
-		assertEquals(7, range.getMaxY(), DELTA);
+		assertThat(range.getMinX()).isCloseTo(-2, within(DELTA));
+		assertThat(range.getMinY()).isCloseTo(-1, within(DELTA));
+		assertThat(range.getMaxX()).isCloseTo(5, within(DELTA));
+		assertThat(range.getMaxY()).isCloseTo(7, within(DELTA));
 	}
 
 	@Test
@@ -197,7 +201,7 @@ public class TSPTest {
 		TSP tsp = new TSP(nodes);
 		Map<Node, List<Node>> neighbours = new NearestNeighbourStrategy().getMap(nodes, 1);
 		tsp.setNeighbours(neighbours);
-		assertSame(neighbours, tsp.getNeighbours());
+		assertThat(tsp.getNeighbours()).isSameAs(neighbours);
 	}
 
 	@Test
@@ -211,8 +215,8 @@ public class TSPTest {
 			visited.add(current);
 			current = tour.getNext(current);
 		}
-		assertEquals(0, current);
-		assertEquals(nodes.size(), visited.size());
+		assertThat(current).isEqualTo(0);
+		assertThat(visited).hasSize(nodes.size());
 	}
 
 	@Test
@@ -225,9 +229,9 @@ public class TSPTest {
 		double hClustered = clustered.getHopkins(20, 0.1);
 		double hRandom = random.getHopkins(20, 0.1);
 
-		assertTrue(hClustered > 0 && hClustered < 1);
-		assertTrue(hRandom > 0 && hRandom < 1);
-		assertTrue("clustered instance should have higher Hopkins statistic", hClustered > hRandom);
+		assertThat(hClustered).isStrictlyBetween(0.0, 1.0);
+		assertThat(hRandom).isStrictlyBetween(0.0, 1.0);
+		assertThat(hClustered).as("clustered instance should have higher Hopkins statistic").isGreaterThan(hRandom);
 	}
 
 	@Test
@@ -240,6 +244,6 @@ public class TSPTest {
 		tsp.setSeed(42);
 		double first = tsp.getHopkins(5, 0.5);
 		tsp.setSeed(42);
-		assertEquals(first, tsp.getHopkins(5, 0.5), 0.0);
+		assertThat(tsp.getHopkins(5, 0.5)).isEqualTo(first);
 	}
 }

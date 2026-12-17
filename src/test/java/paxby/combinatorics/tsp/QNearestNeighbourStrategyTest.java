@@ -1,7 +1,6 @@
 package paxby.combinatorics.tsp;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -43,30 +42,30 @@ public class QNearestNeighbourStrategyTest {
 	public void test_NearestNeighbourStrategy() {
 
 		Map<Node, List<Node>> neighbours = new QNearestNeighbourStrategy().getMap(nodes,4);
-		assertNotNull(neighbours);
+		assertThat(neighbours).isNotNull();
 
 		Set<Node> expected = new HashSet<Node>();
 		expected.add(nodes.get(3));
 		expected.add(nodes.get(7));
 		expected.add(nodes.get(12));
 		expected.add(nodes.get(4));
-		assertEquals(expected, new HashSet<Node>(neighbours.get(nodes.get(0))));
+		assertThat(new HashSet<Node>(neighbours.get(nodes.get(0)))).isEqualTo(expected);
 
 		neighbours = new QNearestNeighbourStrategy().getMap(nodes,5);
 		expected.add(nodes.get(2));
-		assertEquals(expected, new HashSet<Node>(neighbours.get(nodes.get(0))));
+		assertThat(new HashSet<Node>(neighbours.get(nodes.get(0)))).isEqualTo(expected);
 
 		neighbours = new QNearestNeighbourStrategy().getMap(nodes,6);
 		expected.add(nodes.get(11));
-		assertEquals(expected, new HashSet<Node>(neighbours.get(nodes.get(0))));
+		assertThat(new HashSet<Node>(neighbours.get(nodes.get(0)))).isEqualTo(expected);
 
 		neighbours = new QNearestNeighbourStrategy().getMap(nodes,7);
 		expected.add(nodes.get(8));
-		assertEquals(expected, new HashSet<Node>(neighbours.get(nodes.get(0))));
+		assertThat(new HashSet<Node>(neighbours.get(nodes.get(0)))).isEqualTo(expected);
 
 		neighbours = new QNearestNeighbourStrategy().getMap(nodes,8);
 		expected.add(nodes.get(5));
-		assertEquals(expected, new HashSet<Node>(neighbours.get(nodes.get(0))));
+		assertThat(new HashSet<Node>(neighbours.get(nodes.get(0)))).isEqualTo(expected);
 	}
 
 	@Test
@@ -81,7 +80,7 @@ public class QNearestNeighbourStrategyTest {
 		List<Node> quadrantNodes = Arrays.asList(new Node[] { centre, q0Near, q1, q2, q3, q0Far });
 
 		Map<Node, List<Node>> neighbours = new QNearestNeighbourStrategy().getMap(quadrantNodes);
-		assertEquals(quadrantNodes.size(), neighbours.size());
-		assertEquals(Arrays.asList(new Node[] { q0Near, q1, q2, q3, q0Far }), neighbours.get(centre));
+		assertThat(neighbours).hasSize(quadrantNodes.size());
+		assertThat(neighbours.get(centre)).containsExactly(q0Near, q1, q2, q3, q0Far);
 	}
 }

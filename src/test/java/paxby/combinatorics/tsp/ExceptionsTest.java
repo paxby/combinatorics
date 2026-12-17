@@ -1,6 +1,6 @@
 package paxby.combinatorics.tsp;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.Test;
 
@@ -8,11 +8,11 @@ public class ExceptionsTest {
 
 	@Test
 	public void testInvalidFileExceptionMessage() {
-		assertEquals("bad file", new InvalidFileException("bad file").getMessage());
+		assertThat(new InvalidFileException("bad file").getMessage()).isEqualTo("bad file");
 	}
 
 	@Test
 	public void testUnsupportedFileExceptionMessage() {
-		assertEquals("unsupported", new UnsupportedFileException("unsupported").getMessage());
+		assertThat(new UnsupportedFileException("unsupported").getMessage()).isEqualTo("unsupported");
 	}
 }

@@ -1,6 +1,7 @@
 package paxby.combinatorics.tsp;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import org.junit.Test;
 
@@ -11,10 +12,10 @@ public class RangeTest {
 	@Test
 	public void testConstructor() {
 		Range range = new Range(1, 2, 3, 4);
-		assertEquals(1, range.getMinX(), DELTA);
-		assertEquals(2, range.getMinY(), DELTA);
-		assertEquals(3, range.getMaxX(), DELTA);
-		assertEquals(4, range.getMaxY(), DELTA);
+		assertThat(range.getMinX()).isCloseTo(1, within(DELTA));
+		assertThat(range.getMinY()).isCloseTo(2, within(DELTA));
+		assertThat(range.getMaxX()).isCloseTo(3, within(DELTA));
+		assertThat(range.getMaxY()).isCloseTo(4, within(DELTA));
 	}
 
 	@Test
@@ -24,9 +25,9 @@ public class RangeTest {
 		range.setMinY(-2);
 		range.setMaxX(5);
 		range.setMaxY(6);
-		assertEquals(-1, range.getMinX(), DELTA);
-		assertEquals(-2, range.getMinY(), DELTA);
-		assertEquals(5, range.getMaxX(), DELTA);
-		assertEquals(6, range.getMaxY(), DELTA);
+		assertThat(range.getMinX()).isCloseTo(-1, within(DELTA));
+		assertThat(range.getMinY()).isCloseTo(-2, within(DELTA));
+		assertThat(range.getMaxX()).isCloseTo(5, within(DELTA));
+		assertThat(range.getMaxY()).isCloseTo(6, within(DELTA));
 	}
 }

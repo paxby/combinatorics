@@ -1,6 +1,6 @@
 package paxby.combinatorics.tsp;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
 import java.util.List;
@@ -31,14 +31,14 @@ public class NearestNeighbourStrategyTest {
 	public void test_NearestNeighbourStrategy() {
 
 		Map<Node, List<Node>> neighbours = new NearestNeighbourStrategy().getMap(nodes);
-		assertEquals(Arrays.asList(new Node[] { n1, n2 }), neighbours.get(n0));
-		assertEquals(Arrays.asList(new Node[] { n0, n2 }), neighbours.get(n1));
-		assertEquals(Arrays.asList(new Node[] { n1, n0 }), neighbours.get(n2));
+		assertThat(neighbours.get(n0)).containsExactly(n1, n2);
+		assertThat(neighbours.get(n1)).containsExactly(n0, n2);
+		assertThat(neighbours.get(n2)).containsExactly(n1, n0);
 
 		neighbours = new NearestNeighbourStrategy().getMap(nodes, 1);
-		assertEquals(Arrays.asList(new Node[] { n1 }), neighbours.get(n0));
-		assertEquals(Arrays.asList(new Node[] { n0 }), neighbours.get(n1));
-		assertEquals(Arrays.asList(new Node[] { n1 }), neighbours.get(n2));
+		assertThat(neighbours.get(n0)).containsExactly(n1);
+		assertThat(neighbours.get(n1)).containsExactly(n0);
+		assertThat(neighbours.get(n2)).containsExactly(n1);
 
 	}
 
@@ -46,14 +46,14 @@ public class NearestNeighbourStrategyTest {
 	public void test_SizeLargerThanNodeCount() {
 
 		Map<Node, List<Node>> neighbours = new NearestNeighbourStrategy().getMap(nodes, 10);
-		assertEquals(3, neighbours.size());
-		assertEquals(Arrays.asList(new Node[] { n1, n2 }), neighbours.get(n0));
+		assertThat(neighbours).hasSize(3);
+		assertThat(neighbours.get(n0)).containsExactly(n1, n2);
 	}
 
 	@Test
 	public void test_EmptySize() {
 
 		Map<Node, List<Node>> neighbours = new NearestNeighbourStrategy().getMap(nodes, 0);
-		assertEquals(0, neighbours.get(n0).size());
+		assertThat(neighbours.get(n0)).isEmpty();
 	}
 }

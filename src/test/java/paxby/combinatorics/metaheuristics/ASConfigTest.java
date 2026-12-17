@@ -1,9 +1,7 @@
 package paxby.combinatorics.metaheuristics;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import org.junit.Test;
 
@@ -18,14 +16,14 @@ public class ASConfigTest {
 	@Test
 	public void testDefaults() {
 		ASConfig config = new ASConfig();
-		assertEquals(1, config.getAlpha());
-		assertEquals(2, config.getBeta());
-		assertEquals(25, config.getM());
-		assertEquals(0.2, config.getRho(), DELTA);
-		assertTrue(config.getConstructStrategy() instanceof NearestNeighbourStrategy);
-		assertTrue(config.getLocalStrategy() instanceof NearestNeighbourStrategy);
-		assertEquals(20, config.getConstructNeighbours());
-		assertEquals(25, config.getLocalNeighbours());
+		assertThat(config.getAlpha()).isEqualTo(1);
+		assertThat(config.getBeta()).isEqualTo(2);
+		assertThat(config.getM()).isEqualTo(25);
+		assertThat(config.getRho()).isCloseTo(0.2, within(DELTA));
+		assertThat(config.getConstructStrategy()).isInstanceOf(NearestNeighbourStrategy.class);
+		assertThat(config.getLocalStrategy()).isInstanceOf(NearestNeighbourStrategy.class);
+		assertThat(config.getConstructNeighbours()).isEqualTo(20);
+		assertThat(config.getLocalNeighbours()).isEqualTo(25);
 	}
 
 	@Test
@@ -42,13 +40,13 @@ public class ASConfigTest {
 		config.setConstructNeighbours(8);
 		config.setLocalNeighbours(12);
 
-		assertEquals(3, config.getAlpha());
-		assertEquals(4, config.getBeta());
-		assertEquals(10, config.getM());
-		assertEquals(0.5, config.getRho(), DELTA);
-		assertSame(qnn, config.getConstructStrategy());
-		assertNull(config.getLocalStrategy());
-		assertEquals(8, config.getConstructNeighbours());
-		assertEquals(12, config.getLocalNeighbours());
+		assertThat(config.getAlpha()).isEqualTo(3);
+		assertThat(config.getBeta()).isEqualTo(4);
+		assertThat(config.getM()).isEqualTo(10);
+		assertThat(config.getRho()).isCloseTo(0.5, within(DELTA));
+		assertThat(config.getConstructStrategy()).isSameAs(qnn);
+		assertThat(config.getLocalStrategy()).isNull();
+		assertThat(config.getConstructNeighbours()).isEqualTo(8);
+		assertThat(config.getLocalNeighbours()).isEqualTo(12);
 	}
 }

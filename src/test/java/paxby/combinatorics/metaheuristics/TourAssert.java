@@ -1,6 +1,6 @@
 package paxby.combinatorics.metaheuristics;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -25,8 +25,8 @@ final class TourAssert {
 			length += tsp.getDistanceMatrix()[current][tour.getNext(current)];
 			current = tour.getNext(current);
 		}
-		assertEquals("tour returns to start", 0, current);
-		assertEquals("tour visits every node", tsp.getSize(), visited.size());
-		assertEquals("tour length", length, tour.getLength());
+		assertThat(current).as("tour returns to start").isEqualTo(0);
+		assertThat(visited).as("tour visits every node").hasSize(tsp.getSize());
+		assertThat(tour.getLength()).as("tour length").isEqualTo(length);
 	}
 }

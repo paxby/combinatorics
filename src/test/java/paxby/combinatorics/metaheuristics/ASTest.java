@@ -5,7 +5,7 @@ import java.io.FileNotFoundException;
 import org.junit.Before;
 import org.junit.Test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import paxby.combinatorics.tsp.InvalidFileException;
 import paxby.combinatorics.tsp.TSP;
@@ -28,7 +28,7 @@ public class ASTest {
 		
 		MetaHeuristic meta = new AS(randomTsp, asConfig);
 		meta.setSeed(12345);
-		assertEquals(13241, meta.solve(3).getLength());
+		assertThat(meta.solve(3).getLength()).isEqualTo(13241);
 	}
 
 
@@ -47,7 +47,7 @@ public class ASTest {
 		first.setSeed(99);
 		MetaHeuristic second = new AS(randomTsp, asConfig);
 		second.setSeed(99);
-		assertEquals(first.solve(2).getLength(), second.solve(2).getLength());
+		assertThat(second.solve(2).getLength()).isEqualTo(first.solve(2).getLength());
 	}
 
 	@Test
@@ -58,19 +58,18 @@ public class ASTest {
 		meta.setSeed(12345);
 		Tour tour = meta.solve(2);
 		TourAssert.assertValidTour(randomTsp, tour);
-		assertFalse(meta.localSearch);
+		assertThat(meta.localSearch).isFalse();
 	}
 
 	@Test
 	public void test_BranchingFactor() {
 
 		AS meta = new AS(randomTsp, asConfig);
-		assertEquals("all trails are equal before solving", 0.0, meta.getBranchingFactor(), 0.0);
+		assertThat(meta.getBranchingFactor()).as("all trails are equal before solving").isEqualTo(0.0);
 
 		meta.setSeed(12345);
 		meta.solve(3);
 		double branchingFactor = meta.getBranchingFactor();
-		assertTrue(branchingFactor > 0);
-		assertTrue(branchingFactor <= asConfig.getConstructNeighbours() / 2.0);
+		assertThat(branchingFactor).isPositive().isLessThanOrEqualTo(asConfig.getConstructNeighbours() / 2.0);
 	}
 }
