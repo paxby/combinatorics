@@ -11,8 +11,6 @@ import java.util.Set;
 import org.junit.Before;
 import org.junit.Test;
 
-import static org.mockito.Mockito.*;
-
 public class TourTest {
 
 	TSP tsp;
@@ -28,9 +26,7 @@ public class TourTest {
 		nodes.add(new Node(3, 0, 3));
 		nodes.add(new Node(4, 0, 4));
 
-		tsp = mock(TSP.class);
-		when(tsp.getNodes()).thenReturn(nodes);
-		when(tsp.getDistanceMatrix()).thenReturn(TSP.getDistanceMatrix(nodes));
+		tsp = new TSP(nodes);
 	}
 	
 	@Test
